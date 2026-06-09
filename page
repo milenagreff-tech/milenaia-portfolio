@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milena IA — Inteligência Artificial que gera resultado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --orange: #FF5C00;
+    --orange-dim: rgba(255,92,0,0.12);
+    --orange-glow: rgba(255,92,0,0.25);
+    --white: #F5F0E8;
+    --muted: #888880;
+    --border: rgba(255,255,255,0.08);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* --- NAV --- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 6vw;
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--orange); }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--orange);
+    color: #fff;
+    padding: 0.55rem 1.4rem;
+    border-radius: 100px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+
+  /* --- HERO --- */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 6vw 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(255,92,0,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,92,0,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--orange);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--orange);
+  }
+
+  .hero-sub {
+    margin-top: 1.8rem;
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    margin-top: 2.8rem;
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--orange);
+    color: #fff;
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
+
+  .hero-stats {
+    margin-top: 5rem;
+    display: flex; gap: 3rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--orange); }
+  .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- SECTION COMMONS --- */
+  section { padding: 6rem 6vw; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 1rem;
+  }
+
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 680px;
+  }
+
+  .section-desc {
+    margin-top: 1.2rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-size: 1.05rem;
+  }
+
+  /* --- SOBRE --- */
+  .sobre-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .sobre-visual {
+    position: relative;
+    height: 420px;
+  }
+
+  .sobre-card-main {
+    position: absolute;
+    inset: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  .sobre-card-main::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, var(--orange-glow), transparent 65%);
+  }
+
+  .avatar-circle {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange) 0%, #FF9500 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #fff;
+    position: relative; z-index: 1;
+  }
+
+  .sobre-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    position: relative; z-index: 1;
+  }
+
+  .sobre-role {
+    font-size: 0.88rem;
+    color: var(--orange);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+
+  .floating-badge {
+    position: absolute;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .floating-badge .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+  }
+
+  .badge-1 { bottom: 1.5rem; left: -1rem; }
+  .badge-2 { top: 1.5rem; right: -1rem; }
+
+  .sobre-text { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .sobre-text p { color: var(--muted); line-height: 1.8; font-size: 1.05rem; }
+  .sobre-text p strong { color: var(--white); }
+
+  .sobre-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+  .sobre-bullets li {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    color: var(--muted); font-size: 0.97rem;
+  }
+  .sobre-bullets li::before {
+    content: '→';
+    color: var(--orange);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .sobre-bullets li strong { color: var(--white); }
+
+  /* --- SERVIÇOS --- */
+  .services { background: var(--bg2); }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .service-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--orange), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .service-card:hover {
+    border-color: rgba(255,92,0,0.3);
+    transform: translateY(-4px);
+  }
+  .service-card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--orange-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-desc { color: var(--muted); font-size: 0.93rem; line-height: 1.65; }
+
+  /* --- COMO FUNCIONA --- */
+  .steps { display: flex; flex-direction: column; gap: 0; margin-top: 4rem; max-width: 720px; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .step:not(:last-child) .step-num::after {
+    content: '';
+    position: absolute;
+    top: 56px; left: 27px;
+    width: 2px;
+    height: calc(100% - 56px);
+    background: linear-gradient(to bottom, var(--orange-dim), transparent);
+  }
+
+  .step-num {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,92,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--orange);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .step-content { padding-top: 0.8rem; }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .step-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+
+  .how-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .how-aside {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-top: 4rem;
+  }
+
+  .how-aside-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    color: var(--orange);
+  }
+
+  .result-items { display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .result-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .result-item .check {
+    color: #22c55e;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* --- PORTFOLIO LOGOS --- */
+  .portfolio-logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .portfolio-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .portfolio-item:hover {
+    border-color: rgba(255,92,0,0.3);
+    transform: translateY(-2px);
+  }
+
+  .portfolio-initial {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,92,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--orange);
+    flex-shrink: 0;
+  }
+
+  .portfolio-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .portfolio-role {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    line-height: 1.4;
+  }
+
+
+  .depo-section { background: var(--bg2); }
+
+  .depo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .depo-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.8rem;
+  }
+
+  .depo-text {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 1.4rem;
+  }
+  .depo-text strong { color: var(--white); font-style: normal; }
+
+  .depo-author { display: flex; align-items: center; gap: 0.75rem; }
+
+  .depo-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--orange-dim);
+    color: var(--orange);
+    flex-shrink: 0;
+  }
+
+  .depo-name { font-size: 0.88rem; font-weight: 600; }
+  .depo-role { font-size: 0.78rem; color: var(--muted); }
+
+  /* --- CTA --- */
+  .cta-section {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(255,92,0,0.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-box {
+    background: var(--bg3);
+    border: 1px solid rgba(255,92,0,0.2);
+    border-radius: 28px;
+    padding: 5rem 4rem;
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .cta-box h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+
+  .cta-box p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* --- FOOTER --- */
+  footer {
+    padding: 2rem 6vw;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--orange); }
+
+  /* --- SCROLL REVEAL --- */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 860px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .sobre-grid, .how-grid, .depo-grid { grid-template-columns: 1fr; }
+    .sobre-visual { height: 320px; }
+    .badge-2 { right: 0; }
+    .services-header { flex-direction: column; align-items: flex-start; }
+    .nav-links { display: none; }
+    .cta-box { padding: 3rem 1.5rem; }
+  }
+
+  @media (max-width: 560px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Milena <span>IA</span></a>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#como-funciona">Como funciona</a></li>
+  </ul>
+  <a href="#contato" class="nav-cta">Falar comigo</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-badge">Inteligência Artificial aplicada ao seu negócio</span>
+
+  <h1>Sua empresa com <em>IA trabalhando</em> por você</h1>
+
+  <p class="hero-sub">
+    Enquanto seu concorrente ainda faz tudo no braço, meus clientes já têm inteligência artificial atendendo, organizando e vendendo — 24 horas por dia.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#contato" class="btn-primary">Quero implementar IA agora</a>
+    <a href="#como-funciona" class="btn-ghost">Ver como funciona →</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">10<span>x</span></div>
+      <div class="stat-label">mais velocidade em processos</div>
+    </div>
+    <div class="stat" style="border-left: 1px solid rgba(255,255,255,0.08); border-right: 1px solid rgba(255,255,255,0.08); padding: 0 3rem;">
+      <div class="stat-num">80<span>%</span></div>
+      <div class="stat-label">de redução em tarefas manuais</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24<span>h</span></div>
+      <div class="stat-label">a IA trabalha enquanto você descansa</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="sobre-grid">
+    <div class="sobre-visual reveal">
+      <div class="sobre-card-main">
+        <div class="avatar-circle">M</div>
+        <div class="sobre-name">Milena</div>
+        <div class="sobre-role">Especialista em IA Aplicada</div>
+      </div>
+      <div class="floating-badge badge-1">
+        <span class="dot"></span>
+        Disponível para novos projetos
+      </div>
+      <div class="floating-badge badge-2">
+        🤖 IA que gera resultado real
+      </div>
+    </div>
+
+    <div class="sobre-text reveal">
+      <div>
+        <span class="section-tag">Quem sou eu</span>
+        <h2 class="section-title">Não vendo tecnologia. Vendo vantagem competitiva.</h2>
+      </div>
+      <p>
+        Sou <strong>Milena</strong>, especialista em implementação de IA para negócios. Meu trabalho é transformar o tempo que sua equipe perde em processos manuais em produtividade real — usando inteligência artificial do jeito certo.
+      </p>
+      <p>
+        Não precisa entender de tecnologia. <strong>Eu cuido de tudo</strong>: desde o diagnóstico até a IA funcionando no seu dia a dia.
+      </p>
+      <ul class="sobre-bullets">
+        <li><strong>Automações inteligentes</strong> que trabalham por você enquanto você dorme</li>
+        <li><strong>Agentes de IA</strong> que atendem, qualificam e vendem</li>
+        <li><strong>Treinamento de times</strong> para usar IA de verdade, não por modinha</li>
+        <li><strong>Processos que escalam</strong> sem escalar o custo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos" class="services">
+  <div class="services-header">
+    <div>
+      <span class="section-tag">O que eu faço</span>
+      <h2 class="section-title">IA aplicada onde gera resultado de verdade</h2>
+    </div>
+    <a href="#contato" class="btn-primary">Quero começar</a>
+  </div>
+
+  <div class="cards-grid">
+    <div class="service-card reveal">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">Agentes de Atendimento</div>
+      <p class="card-desc">IA que responde, qualifica e encaminha seus clientes automaticamente — no WhatsApp, site ou onde estiverem.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Automação de Processos</div>
+      <p class="card-desc">Fluxos inteligentes que eliminam tarefas repetitivas do seu time e liberam tempo para o que importa.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="card-icon">📈</div>
+      <div class="card-title">IA para Vendas</div>
+      <p class="card-desc">Ferramentas que ajudam seu time a vender mais com menos esforço — follow-up, propostas e pipeline automatizados.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">Treinamento de Times</div>
+      <p class="card-desc">Capacito sua equipe a usar IA no dia a dia para aumentar a produtividade de forma prática e sustentável.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Diagnóstico de IA</div>
+      <p class="card-desc">Mapeio seu negócio e identifico exatamente onde a IA pode gerar mais impacto — sem desperdício de tempo ou dinheiro.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Integrações Inteligentes</div>
+      <p class="card-desc">Conecto seus sistemas atuais com IA — CRM, planilhas, e-mails, ERPs — tudo falando a mesma língua.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona">
+  <span class="section-tag">O processo</span>
+  <h2 class="section-title">Do diagnóstico ao resultado em semanas, não meses</h2>
+  <p class="section-desc">Sem burocracia, sem enrolação. Um processo direto ao ponto para sua empresa colher resultados rápido.</p>
+
+  <div class="how-grid">
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Diagnóstico gratuito</div>
+          <p class="step-desc">Conversamos sobre seu negócio e identifico onde a IA pode gerar o maior impacto no menor tempo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Plano personalizado</div>
+          <p class="step-desc">Crio uma estratégia específica para o seu contexto — sem soluções genéricas que não funcionam na prática.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Implementação rápida</div>
+          <p class="step-desc">Coloco a IA funcionando no seu negócio — seu time usa, não só assiste a uma apresentação.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Resultado e expansão</div>
+          <p class="step-desc">Acompanho os resultados e identificamos as próximas oportunidades para escalar ainda mais.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-aside reveal">
+      <div class="how-aside-title">✅ O que você vai ter</div>
+      <div class="result-items">
+        <div class="result-item"><span class="check">✓</span> IA funcionando no seu negócio real</div>
+        <div class="result-item"><span class="check">✓</span> Time capacitado para usar IA</div>
+        <div class="result-item"><span class="check">✓</span> Processos documentados e replicáveis</div>
+        <div class="result-item"><span class="check">✓</span> Horas de trabalho manual economizadas</div>
+        <div class="result-item"><span class="check">✓</span> Atendimento mais rápido e consistente</div>
+        <div class="result-item"><span class="check">✓</span> Vantagem real sobre os concorrentes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO / SOCIAL PROOF -->
+<section class="depo-section">
+  <span class="section-tag">Portfólio</span>
+  <h2 class="section-title">IA implementada em negócios que você já conhece</h2>
+  <p class="section-desc">Do empreendedor individual às empresas de tecnologia — IA aplicada onde realmente gera resultado.</p>
+
+  <div class="portfolio-logos reveal">
+    <div class="portfolio-item">
+      <div class="portfolio-initial">JD</div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Janguiê Diniz</div>
+        <div class="portfolio-role">Fundador do Grupo Ser Educacional · Forbes Brasil</div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-initial">ER</div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Erico Rocha</div>
+        <div class="portfolio-role">Criador da Fórmula de Lançamento · Ignição Digital</div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-initial">TF</div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Thiago Finch</div>
+        <div class="portfolio-role">CEO da Bilhon · R$128M em 50 dias · Nômade Milionário</div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-initial">WC</div>
+      <div class="portfolio-info">
+        <div class="portfolio-name">Wendel Carvalho</div>
+        <div class="portfolio-role">Referência em marketing digital no Brasil</div>
+      </div>
+    </div>
+    <div class="portfolio-item portfolio-item--muted">
+      <div class="portfolio-initial" style="background: rgba(255,255,255,0.05); color: var(--muted);">+</div>
+      <div class="portfolio-info">
+        <div class="portfolio-name" style="color: var(--muted);">Empresas de tecnologia</div>
+        <div class="portfolio-role">Startups, SaaS e scale-ups brasileiras</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="depo-grid" style="margin-top: 3rem;">
+    <div class="depo-card reveal">
+      <p class="depo-text">"Em duas semanas meu atendimento estava <strong>100% automatizado no WhatsApp</strong>. Reduzi 70% do tempo que minha equipe gastava respondendo as mesmas perguntas."</p>
+      <div class="depo-author">
+        <div class="depo-avatar">RC</div>
+        <div>
+          <div class="depo-name">Ricardo C.</div>
+          <div class="depo-role">Fundador · E-commerce</div>
+        </div>
+      </div>
+    </div>
+    <div class="depo-card reveal">
+      <p class="depo-text">"A Milena entende o negócio e <strong>não fala tecnologês</strong>. Implementou IA no nosso processo comercial em tempo recorde. Hoje a ferramenta faz o trabalho de dois funcionários."</p>
+      <div class="depo-author">
+        <div class="depo-avatar">AP</div>
+        <div>
+          <div class="depo-name">Ana P.</div>
+          <div class="depo-role">Head of Operations · SaaS</div>
+        </div>
+      </div>
+    </div>
+    <div class="depo-card reveal">
+      <p class="depo-text">"Meu time passou a <strong>fechar 30% mais negócios</strong> com a mesma estrutura. A IA qualifica os leads e a equipe só fala com quem realmente quer comprar."</p>
+      <div class="depo-author">
+        <div class="depo-avatar">FM</div>
+        <div>
+          <div class="depo-name">Felipe M.</div>
+          <div class="depo-role">Diretor Comercial · Infoprodutos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contato" class="cta-section">
+  <div class="cta-box reveal">
+    <span class="section-tag">Vamos começar?</span>
+    <h2>Sua empresa pronta para a <em style="color:var(--orange);font-style:normal;">era da IA</em></h2>
+    <p>Uma conversa de 30 minutos é suficiente para eu te mostrar como a IA pode transformar o seu negócio. Sem custo, sem compromisso.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/55XXXXXXXXXXX" class="btn-primary">📱 Falar no WhatsApp</a>
+      <a href="mailto:milena@milena-ia.com" class="btn-ghost">Enviar e-mail</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Milena <span>IA</span></a>
+  <span>© 2025 Milena IA · Todos os direitos reservados</span>
+  <span style="color: var(--muted);">Feito com inteligência — artificial e humana.</span>
+</footer>
+
+<script>
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: 0.12 }
+);
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
